@@ -82,23 +82,39 @@ F._pick=(v)=>{pick('l',v);sync();show(1,false,false)}});
 $$('[data-pick]').forEach(a=>a.addEventListener('click',e=>{const f=$('.fn');if(!f)return;e.preventDefault();f._pick(a.dataset.pick);f.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}));
 
 /* Entwurf A */
-/* Nacht wird Morgen */
-{const H=$('.hero');if(H){const r=$('#zeit'),b=$('.hck b'),t=$('.hck span');let run=!RM,s0=0;const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
-const set=v=>{const k=v/180,m=300+Math.round(v);H.style.setProperty('--k',ease(clamp((k-.12)/.76)).toFixed(3));r.style.setProperty('--v',k*100+'%');b.textContent=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');t.textContent=v<70?'Unser Team ist da':v<150?'Die Böden trocknen':'Sie können kommen';r.setAttribute('aria-valuetext',b.textContent+' Uhr, '+t.textContent)};
-const stop=()=>{run=false};r.addEventListener('input',()=>{stop();set(+r.value)});r.addEventListener('pointerdown',stop);
-const go=q=>{if(!run)return;s0=s0||q+1300;const k=clamp((q-s0)/7200);r.value=ease(k)*180;set(ease(k)*180);if(k<1)requestAnimationFrame(go)};if(RM){r.value=180;set(180)}else{set(0);const im=$('.hdy img');(im.complete?Promise.resolve():new Promise(f=>{im.onload=im.onerror=f})).then(()=>requestAnimationFrame(go))}}}
-/* Satz leuchtet beim Scrollen auf */
-$$('[data-lit]').forEach(p=>{const w=p.textContent.trim().split(/\s+/);p.innerHTML=w.map(x=>`<i>${x}</i>`).join(' ');const I=$$('i',p);if(RM){I.forEach(i=>i.classList.add('l'));return}onScroll(()=>{const r=p.getBoundingClientRect(),k=clamp((innerHeight*.86-r.top)/(innerHeight*.5+r.height*.4));I.forEach((i,n)=>i.classList.toggle('l',n/I.length<k))})});
-/* Leistungen: Bild wechselt mit dem Scrollen */
-{const G=$('.stg');if(G){const L=$$('.sti li',G),B=$$('.sbg>div',G),mq=matchMedia('(max-width:900px)');let c=0,hold=0;const set=i=>{if(i===c)return;B.forEach(x=>x.classList.remove('was'));B[c].classList.add('was');B[c].classList.remove('on');L[c].classList.remove('on');c=i;B[c].classList.add('on');L[c].classList.add('on')};
-onScroll(()=>{if(!mq.matches&&Date.now()>hold)set(Math.min(L.length-1,Math.floor(prog(G)*L.length*.999)))});L.forEach((l,i)=>{const f=()=>{if(!mq.matches){hold=Date.now()+900;set(i)}};if(FINE)l.addEventListener('pointerenter',f);$('a',l).addEventListener('focus',f)});
-seen(G,()=>{$$('img',G).forEach(i=>i.loading='eager');const mv=()=>{if(mq.matches)L.forEach((l,i)=>{if(!$('img',l))l.prepend(B[i].firstElementChild.cloneNode())})};mv();mq.addEventListener('change',mv)},{rootMargin:'900px 0px',threshold:0})}}
-/* Sonne wandert ueber den Bogen */
-$$('.arw').forEach(w=>{const P=$('.ap',w),s=$('.as',w),L=$$('li',w),n=P.getTotalLength();const u=()=>{const k=RM?1:pass(w,.22,.72),p=P.getPointAtLength(k*n);w.style.setProperty('--k',k);s.setAttribute('transform',`translate(${p.x} ${p.y})`);L.forEach((l,i)=>l.classList.toggle('on',innerWidth<801||p.x>=i*300-6))};onScroll(u)});
-/* Karte */
-$$('.reg').forEach(g=>{const B=$$('.rgl button',g),P=$$('.pt',g),s=n=>{B.forEach(b=>b.classList.toggle('on',b.dataset.t===n));P.forEach(p=>p.classList.toggle('on',p.dataset.o===n))};B.forEach(b=>{b.onpointerenter=b.onfocus=b.onclick=()=>s(b.dataset.t)});P.forEach(p=>p.onpointerenter=()=>s(p.dataset.o))});
-/* Anfrage: Himmel und Fenster */
-$$('.fun').forEach(f=>{const W=$$('.wn rect',f),lit=k=>W.forEach((w,i)=>w.classList.toggle('l',(i*7%36)/36<k));W.forEach((w,i)=>w.style.setProperty('--i',i*7%36));lit(.12);let a=.12;f.addEventListener('farea',e=>{a=Math.max(.06,e.detail.k);if(f._s==='f')lit(a)});f.addEventListener('fstate',e=>{const d=e.detail;f._s=d.step;f.style.setProperty('--p',d.step==='ok'?1:d.i/Math.max(1,d.n-1)*.9);lit(d.step==='f'?a:d.step==='ok'?1:.12+d.i*.2)});f.querySelector('.fnx')&&$$('.fs',f).length&&f.style.setProperty('--p',0)});
-/* Knopf-Licht folgt der Maus, mobile Leiste */
-if(FINE)$$('.btn').forEach(b=>b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.setProperty('--bx',(e.clientX-r.left)/r.width*100+'%')}));
-{const m=$('.mbar'),f=$('.fun');if(m)onScroll(()=>{const r=f&&f.getBoundingClientRect(),i=r&&r.top<innerHeight*.75&&r.bottom>innerHeight*.3;m.classList.toggle('on',scrollY>innerHeight*.6&&!i)})}
+/* Fotos blenden von unten ein */
+$$('.rv').forEach(e=>RM?e.classList.add('v'):seen(e.parentElement,()=>setTimeout(()=>e.classList.add('v'),e.classList.contains('b')?260:0),{threshold:.12}));
+/* Startbild: der Tropfen waechst zum ganzen Bild */
+{const H=$('.hero');if(H){const L=$$('.hs',H),T=$$('.hth button:not(.hpa)',H),Q=$$('.hq b',H),U=$$('.hsu>div',H),P=$('.hpa',H);let n=0,z=1,run=!RM,tm=0,busy=false,hov=false;const D=6500;H.style.setProperty('--t',D+'ms');
+addEventListener('load',()=>L.forEach(s=>$('img',s).loading='eager'));
+const go=i=>{if(i===n||busy)return;const s=L[i],o=L[n],r=$('.dr',T[i]).getBoundingClientRect(),h=H.getBoundingClientRect(),im=$('img',s);n=i;
+T.forEach((t,j)=>t.setAttribute('aria-pressed',j===i));Q.forEach((q,j)=>{q.classList.toggle('out',q.classList.contains('on')&&j!==i);q.classList.toggle('on',j===i)});setTimeout(()=>Q.forEach((q,j)=>j!==n&&q.classList.remove('out')),620);U.forEach((u,j)=>u.classList.toggle('on',j===i));
+s.style.zIndex=++z;s.classList.add('on');const end=()=>{o.classList.remove('on');busy=false};
+if(RM||!s.animate){end();return}busy=true;const R=r.width/2;
+im.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:1700,easing:'cubic-bezier(.2,.7,.2,1)'});
+const a=[r.top-h.top,h.right-r.right,h.bottom-r.bottom,r.left-h.left],cl=(k,q)=>`inset(${a.map(v=>(v*k).toFixed(1)+'px').join(' ')} round ${q}px ${q}px ${q}px 0px)`;
+s.animate([{clipPath:cl(1,R),easing:'cubic-bezier(.6,0,.75,.55)'},{clipPath:cl(.5,Math.min(h.width,h.height)*.3),offset:.45,easing:'cubic-bezier(.2,.45,.15,1)'},{clipPath:cl(0,0)}],{duration:1200}).onfinish=end};
+const plan=()=>{clearTimeout(tm);H.classList.toggle('play',run);if(run)tm=setTimeout(()=>{if(document.hidden||H.getBoundingClientRect().bottom<120){plan();return}go((n+1)%L.length);plan()},D)};
+T.forEach((t,i)=>t.onclick=()=>{go(i);if(run)plan()});P.onclick=()=>{run=!run;P.setAttribute('aria-label',run?'Bildwechsel anhalten':'Bildwechsel starten');plan()};plan()}}
+/* Text wird beim Scrollen Wort fuer Wort dunkel */
+$$('[data-lit]').forEach(e=>{e.innerHTML=e.textContent.trim().split(/\s+/).map(w=>`<i>${w}</i>`).join(' ');const W=$$('i',e);if(RM){W.forEach(w=>w.classList.add('v'));return}onScroll(()=>{const r=e.getBoundingClientRect(),k=clamp((innerHeight*.86-r.top)/(innerHeight*.42+r.height*.6));W.forEach((w,i)=>w.classList.toggle('v',i<k*W.length*1.04))})});
+/* Fotowand */
+$$('.pns').forEach(w=>{const P=$$('.pn',w),s=p=>P.forEach(x=>x.classList.toggle('on',x===p));let t;P.forEach(p=>{if(FINE)p.addEventListener('pointerenter',()=>{clearTimeout(t);t=setTimeout(()=>s(p),90)});p.addEventListener('focus',()=>{if(p.matches(':focus-visible'))s(p)});p.addEventListener('click',e=>{if(!p.classList.contains('on')&&!FINE){e.preventDefault();s(p)}})})});
+/* Kartenstapel: die hinteren Karten werden etwas kleiner */
+{const A=$$('.stl article');if(A.length&&!RM&&matchMedia('(min-width:861px)').matches)onScroll(()=>A.forEach((a,i)=>{const n=A[i+1];if(!n)return;const h=a.offsetHeight,d=n.getBoundingClientRect().top-a.getBoundingClientRect().top;a.style.setProperty('--s',(1-.05*clamp(1-d/h)).toFixed(4))}))}
+/* Maschinen im Foto */
+$$('.msh').forEach(m=>{const B=$$('.hot',m),X=$$('.msx>div',m),s=i=>{B.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));X.forEach((x,j)=>x.classList.toggle('on',j===i))};B.forEach((b,i)=>{b.onclick=()=>s(i);if(FINE)b.onpointerenter=()=>s(i)})});
+/* Bilderband */
+$$('.stp').forEach(s=>{const t=$('.stt',s),f=()=>{const d=t.scrollWidth-innerWidth;t.style.transform=`translate3d(${(-d*(RM?0:pass(s,.12,.92))).toFixed(1)}px,0,0)`};onScroll(f);if(RM)$('.sttw',s).style.overflowX='auto'});
+/* Leistungen filtern */
+{const B=$$('.fnd button');if(B.length){const A=$$('.lsa'),z=()=>A.filter(a=>!a.hidden).forEach((a,i)=>a.classList.toggle('r',i%2===1));B.forEach(b=>b.onclick=()=>{const k=b.dataset.f.split(',');B.forEach(x=>x.setAttribute('aria-pressed',x===b));const f=()=>{A.forEach(a=>a.hidden=!k.includes(a.dataset.k));z();$('#fnn').textContent=`${k.length} Leistungen passen dazu.`};document.startViewTransition&&!RM?document.startViewTransition(f):f()});z()}}
+/* Region */
+$$('.rgn').forEach(g=>{const B=$$('.rgl button',g),P=$$('.pt',g),s=n=>{B.forEach(b=>b.classList.toggle('on',b.dataset.t===n));P.forEach(p=>p.classList.toggle('on',p.dataset.o===n))};B.forEach(b=>{b.onpointerenter=b.onfocus=b.onclick=()=>s(b.dataset.t)});P.forEach(p=>p.onpointerenter=()=>s(p.dataset.o));s('Emsdetten')});
+/* Anfrage: Tropfen fuellt sich */
+$$('.fun').forEach(f=>{const l=$('.fdl',f),c=$('.cmp',f);if(!l)return;const M=['So groß wie eine kleine Wohnung','So groß wie eine Wohnung','So groß wie eine große Wohnung','So groß wie ein Einfamilienhaus','So groß wie eine Praxis','Etwas größer als ein Tennisplatz','Fast so groß wie ein Basketballfeld','Etwas größer als ein Basketballfeld','Fast so groß wie ein Handballfeld','Etwas größer als ein Handballfeld','Fast zwei Handballfelder','Rund zweieinhalb Handballfelder','Fast ein halbes Fußballfeld','Rund zwei Drittel eines Fußballfelds','Sehr groß. Das sehen wir uns gern vor Ort an.'];
+const u=()=>{const v=$$('.fs[data-k=f] .va',f).find(x=>!x.hidden),r=v&&$('input[type=range]',v);if(!r)return;const no=$('input[data-none]',v).checked,k=no?0:(+r.value+1)/(+r.max+1);l.style.setProperty('--k',(.08+k*.84).toFixed(3));c.textContent=no?'Kein Problem, das finden wir gemeinsam heraus.':r.dataset.u==='m2'?M[+r.value]||'':r.dataset.u==='win'?'Innen und außen, auf Wunsch mit Rahmen':'Wir reinigen mit weichen Bürsten und reinem Wasser'};
+f.addEventListener('farea',u);f.addEventListener('fstate',e=>{if(e.detail.step==='f')u()})});
+/* Anfrage: Foto passt sich der Leistung an */
+$$('.fup0').forEach(w=>{const I=$$('img',w);w.closest('.fun').addEventListener('fstate',e=>{const k=e.detail.svc,t=I.find(i=>i.dataset.si===k)||I[0];I.forEach(i=>i.classList.toggle('on',i===t))})});
+/* Mobile Leiste */
+{const m=$('.mbar'),f=$('.fun');if(m)onScroll(()=>{const r=f&&f.getBoundingClientRect(),i=r&&r.top<innerHeight*.75&&r.bottom>innerHeight*.3;m.classList.toggle('on',scrollY>innerHeight*.7&&!i)})}
